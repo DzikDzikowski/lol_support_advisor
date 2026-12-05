@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rekomendacja supporta — AHP</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar"><h1>Rekomendacja supporta</h1><p>Projekt SWD · AHP i MongoDB</p></header>
+
+      <nav class="steps" aria-label="Etapy analizy">
+        <span class="step active" data-step-indicator="context"><i>1</i> Skład</span>
+        <span class="step-line"></span>
+        <span class="step" data-step-indicator="questions"><i>2</i> Preferencje</span>
+        <span class="step-line"></span>
+        <span class="step" data-step-indicator="result"><i>3</i> Wynik</span>
+      </nav>
+
+      <section id="contextScreen" class="screen context-screen">
+        <h2>Kontekst meczu</h2>
+        <p class="lead">Wybierz postacie z obu drużyn. Potem odpowiesz na sześć krótkich pytań o ważność kryteriów.</p>
+
+        <div class="team-grid">
+          <section class="team-card">
+            <div class="team-heading"><span class="team-icon ally">+</span><div><h2>Twoja drużyna</h2><p>SOJUSZNICZE POSTACIE</p></div></div>
+            <label class="field"><span>ADC</span><select id="allyAdc"><option value="">Wybierz ADC</option></select></label>
+            <label class="field"><span>Jungler</span><select id="allyJungler"><option value="">Wybierz junglera</option></select></label>
+          </section>
+          <section class="team-card enemy-card">
+            <div class="team-heading"><span class="team-icon enemy">×</span><div><h2>Przeciwnicy</h2><p>WYBRANE POSTACIE WROGIEJ DRUŻYNY</p></div></div>
+            <label class="field"><span>ADC</span><select id="enemyAdc"><option value="">Wybierz ADC</option></select></label>
+            <label class="field"><span>Support</span><select id="enemySupport"><option value="">Wybierz supporta</option></select></label>
+          </section>
+        </div>
+
+        <div id="contextError" class="error-message hidden" role="alert"></div>
+        <button id="startButton" class="button button-primary button-wide" type="button">Dalej <span>→</span></button>
+        <p class="screen-note">Dostępne postacie i ich oceny są ustalone w modelu projektu.</p>
+      </section>
+
+      <section id="questionScreen" class="screen question-screen hidden">
+        <button id="backToContext" class="back-link" type="button">← Zmień skład</button>
+        <div class="question-progress"><span id="questionCounter">PYTANIE 1 / 6</span><span id="questionPercent">17%</span></div>
+        <div class="progress-track"><span id="progressFill"></span></div>
+        <h1 id="questionTitle">Które kryterium jest ważniejsze?</h1>
+        <p class="lead question-lead">Przesuń suwak w stronę kryterium, które mocniej powinno wpływać na wybór supporta.</p>
+
+        <div class="comparison-card">
+          <div class="criterion-pair">
+            <div class="criterion-box" id="leftCriterion"></div>
+            <span class="versus">VS</span>
+            <div class="criterion-box" id="rightCriterion"></div>
+          </div>
+          <div class="preference-readout" id="preferenceReadout">Oba kryteria są równie ważne</div>
+          <input id="saatySlider" type="range" min="0" max="16" step="1" value="8" aria-label="Ważność kryteriów w skali Saaty’ego">
+          <div class="slider-scale"><span>9</span><span>7</span><span>5</span><span>3</span><span class="scale-equal">1</span><span>3</span><span>5</span><span>7</span><span>9</span></div>
+          <div class="slider-directions"><span>9 = KRYTERIUM PO LEWEJ MOCNIEJ PREFEROWANE</span><span>9 = KRYTERIUM PO PRAWEJ MOCNIEJ PREFEROWANE</span></div>
+          <div class="scale-hint">Wartości pośrednie też są dostępne. Środek suwaka oznacza równą ważność.</div>
+        </div>
+
+        <div class="question-actions"><button id="previousQuestion" class="button button-quiet" type="button">Wstecz</button><button id="nextQuestion" class="button button-primary" type="button">Następne pytanie <span>→</span></button></div>
+        <div id="questionError" class="error-message hidden" role="alert"></div>
+      </section>
+
+      <section id="resultScreen" class="screen result-screen hidden">
+        <button id="newAnalysis" class="back-link" type="button">← Nowa analiza</button>
+        <h1>Wynik rekomendacji</h1>
+        <p id="resultContext" class="lead result-context"></p>
+        <div id="topRecommendations" class="recommendation-list"></div>
+        <details class="result-details">
+          <summary>Co oznacza ten ranking?</summary>
+          <section class="detail-section">
+            <h2>Ważność kryteriów</h2>
+            <p>Procent pokazuje, jak mocno dane kryterium wpływa na ranking. Im wyższy, tym większe jego znaczenie.</p>
+            <div id="criterionWeights" class="weight-list"></div>
+          </section>
+          <section id="remainingSection" class="detail-section hidden">
+            <h2>Pozostałe supporty</h2>
+            <div id="remainingRanking" class="remaining-list"></div>
+          </section>
+          <section class="detail-section consistency-section">
+            <h2>Spójność twoich porównań</h2>
+            <div id="consistencyResult" class="consistency-result"></div>
+            <p id="consistencyHelp" class="consistency-help"></p>
+            <button id="reviseComparisons" class="button button-secondary hidden" type="button">Popraw moje porównania</button>
+          </section>
+          <details class="more-details">
+            <summary>Dodatkowe dane do sprawozdania</summary>
+            <section class="detail-section">
+              <h2>Spójność macierzy supportów</h2>
+              <p>Program wylicza osobną macierz supportów dla każdego kryterium.</p>
+              <div id="matrixConsistencyList" class="matrix-consistency-list"></div>
+            </section>
+            <section class="detail-section">
+              <h2>Macierze porównań parami</h2>
+              <p>Wartości powyżej przekątnej wynikają z modelu; wartości poniżej są ich odwrotnościami. Przekątna zawiera jedynki.</p>
+              <div id="matrixTables" class="matrix-tables"></div>
+            </section>
+            <section class="detail-section">
+              <h2>Analiza wrażliwości</h2>
+              <p>Dla każdego kryterium zmieniamy jego wagę o 20%, normalizujemy wagi i pokazujemy pełny ranking.</p>
+              <div id="sensitivitySummary" class="sensitivity-summary"></div>
+            </section>
+          </details>
+          <p class="details-note">Wynik pokazuje konsekwencję przyjętych ocen i reguł. Nie przewiduje wyniku meczu.</p>
+        </details>
+        <div id="resultError" class="error-message hidden" role="alert"></div>
+      </section>
+
+      <footer class="footer">Projekt studencki · AHP · MongoDB</footer>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
